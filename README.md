@@ -88,12 +88,29 @@ custom_agents: # wrap any other CLI
 | `oym-ai-jail`                    | Interactive TUI: enable agents, set isolation, manage paths    |
 | `oym-ai-jail setup`              | Wire the `.zshrc` block (`--yes` also seeds detected defaults) |
 | `oym-ai-jail run <agent> [args]` | Run an agent inside the jail (used by the zsh wrappers)        |
-| `oym-ai-jail shell`              | Interactive zsh inside the jail (the old `ai-shell` behavior)  |
+| `oym-ai-jail shell`              | Interactive zsh in the jail (`--full-rc` for normal startup)   |
 | `oym-ai-jail status`             | Effective jail for the current directory                       |
 | `oym-ai-jail print-profile`      | Dump the generated Seatbelt profile                            |
 | `oym-ai-jail update`             | Self-update to the latest GitHub release                       |
 | `oym-ai-jail uninstall`          | Remove the zshrc wiring (`--all` also removes binary + config) |
 | `oym-ai-jail version`            | Version info                                                   |
+
+### Interactive shell startup
+
+`oym-ai-jail shell` uses a jail-safe zsh startup by default. It does not
+source your normal `~/.zshrc`: interactive shell state such as `.zsh_history`,
+`.zcompdump` and version-manager multishell links is deliberately protected
+inside the jail, and personal rc files often touch those paths. The jailed
+shell inherits `PATH` and exported environment variables from its parent,
+stores history and completion state in a temporary per-shell directory, and
+marks its prompt with `[jail]`.
+
+Aliases and shell functions cannot be inherited by a child process, so they
+are unavailable unless re-created. If you need your complete normal startup,
+run `oym-ai-jail shell --full-rc`; that preserves the previous behavior and
+permission errors from protected rc paths may be expected. Dynamic
+version-manager setup that needs to write PATH symlinks (notably `fnm env`)
+can remain limited inside the jail by design.
 
 ## Agent notes
 
