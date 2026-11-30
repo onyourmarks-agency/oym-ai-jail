@@ -5,6 +5,8 @@ SemVer tags; binaries ship via GitHub Releases (`oym-ai-jail update`).
 
 ## [Unreleased]
 
+## [v0.4.0] - 2026-11-30
+
 ### Added
 
 - Devin CLI as a fourth supported agent: `devin` is now a preset wrapper
