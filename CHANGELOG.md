@@ -5,6 +5,8 @@ SemVer tags; binaries ship via GitHub Releases (`oym-ai-jail update`).
 
 ## [Unreleased]
 
+## [v0.3.0] - 2026-11-30
+
 ### Added
 
 - `expose_paths` config option: a deliberate opt-out of the built-in
@@ -12,6 +14,12 @@ SemVer tags; binaries ship via GitHub Releases (`oym-ai-jail update`).
   `~/.composer/auth.json` for private Packagist). Only affects the built-in
   baseline — your own `deny_read_paths` always win. `oym-ai-jail status`
   now lists all active credential seals and exposures.
+
+### Fixed
+
+- Path inputs in the setup TUI now render typed text consistently white —
+  huh's default theme left the text color unset, so cursor lines and
+  blurred fields inherited inconsistent colors.
 
 ## [v0.2.0] - 2026-11-25
 
