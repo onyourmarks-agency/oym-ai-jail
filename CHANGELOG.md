@@ -5,6 +5,15 @@ SemVer tags; binaries ship via GitHub Releases (`oym-ai-jail update`).
 
 ## [Unreleased]
 
+## [v0.4.1] - 2026-11-30
+
+### Changed
+
+- `oym-ai-jail shell` now uses a jail-safe minimal zsh startup by default:
+  it keeps inherited `PATH`/environment but no longer sources the user's full
+  `~/.zshrc`, avoiding noisy permission errors from protected shell state.
+  The previous behavior remains available as `oym-ai-jail shell --full-rc`.
+
 ## [v0.4.0] - 2026-11-30
 
 ### Added
