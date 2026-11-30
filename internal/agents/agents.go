@@ -47,6 +47,20 @@ func Presets() []Agent {
 			},
 		},
 		{
+			// Devin CLI self-updates into ~/.local/share/devin/cli/_versions,
+			// which ~/.local/bin/devin symlinks into. That dir needs read+write
+			// for session state (sessions.db, transcripts); the _versions
+			// subdir is write-protected separately in the sandbox profile.
+			// Devin's own --sandbox is opt-in and cannot nest inside ours.
+			Name: "devin",
+			RW: Rule{RWSubpaths: []string{
+				"~/.config/devin",
+				"~/.local/share/devin",
+				"~/.cache/devin",
+				"~/.devin",
+			}},
+		},
+		{
 			// Codex applies its own Seatbelt profile on macOS, and Seatbelt
 			// profiles do not nest: inside our outer jail its sandbox_apply
 			// fails with "Operation not permitted". Disabling Codex' inner

@@ -101,6 +101,18 @@ var poisonSubpaths = []string{
 	"~/.pub-cache/bin",               // `dart pub global` shims
 }
 
+// writeProtectOnly are subpaths that may never be written inside the jail
+// but whose ancestors must stay writable — so unlike poisonSubpaths they get
+// no ancestor sealing. Renaming a writable parent and recreating the dir is
+// a known residual bypass, the same accepted risk class as agent hooks.
+var writeProtectOnly = []string{
+	// Devin CLI's versioned binaries; ~/.local/bin/devin symlinks here.
+	// Session state in ~/.local/share/devin must stay writable, so the
+	// ancestors cannot be sealed — but direct binary modification and
+	// self-update inside the jail are blocked. Update outside the jail.
+	"~/.local/share/devin/cli/_versions",
+}
+
 // denyReadDefaults may never even be read inside the jail: credentials whose
 // theft beats a missing feature (GPG signing still works through the agent
 // socket). Users extend this list with deny_read_paths in config.yaml — the
@@ -627,6 +639,7 @@ func Build(cfg *config.Resolved, enabled []agents.Agent, cwd, selfPath string) s
 		}
 	}
 	finalDeny = append(finalDeny, subpaths(poisonSub)...)
+	finalDeny = append(finalDeny, subpaths(canonHome(writeProtectOnly))...)
 	finalDeny = append(finalDeny, literals(protected)...)
 	finalDeny = append(finalDeny, literals(sealed)...)
 	// Deny writes to the directory holding our binary, not just the file,

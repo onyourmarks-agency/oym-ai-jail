@@ -1,7 +1,7 @@
 # oym-ai-jail
 
 An AI coding agent should never see more of your machine than you explicitly allow.
-`oym-ai-jail` enforces that. Not by trusting the agent's own guardrails, but by running agents like Claude Code, Mistral Vibe and OpenAI Codex inside a macOS Seatbelt sandbox. The OS draws the boundary: the agent writes only where you say, and everything else is invisible or read-only.
+`oym-ai-jail` enforces that. Not by trusting the agent's own guardrails, but by running agents like Claude Code, Mistral Vibe, OpenAI Codex and Devin CLI inside a macOS Seatbelt sandbox. The OS draws the boundary: the agent writes only where you say, and everything else is invisible or read-only.
 
 One binary. One command to install, configure and keep updated. No manual `.sb` files, no `sudo`, no hand-edited `~/.zshrc`.
 
@@ -15,7 +15,7 @@ with a generated Seatbelt profile:
 - **Siblings stay safe** — other projects in your workspace are invisible
   (`strict`), readable (`read`) or writable (`write`), your choice.
 - **Your home dir is off-limits** — `/Users` and `/Volumes` are read+write denied
-  except for the config dirs the agents need (`~/.claude`, `~/.codex`, …),
+  except for the config dirs the agents need (`~/.claude`, `~/.codex`, `~/.config/devin`, …),
   writable toolchain caches (`go-build`, npm/pnpm stores, Docker state, …) and
   your `read_paths` (e.g. `~/ai-allowed`).
 - **Nothing the jail depends on can be rewritten** — anything on `PATH` or

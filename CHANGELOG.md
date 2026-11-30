@@ -5,6 +5,14 @@ SemVer tags; binaries ship via GitHub Releases (`oym-ai-jail update`).
 
 ## [Unreleased]
 
+### Added
+
+- Devin CLI as a fourth supported agent: `devin` is now a preset wrapper
+  with access to its config, session state, caches and plans. Its
+  self-updating binary dir (`~/.local/share/devin/cli/_versions`) is
+  write-protected inside the jail — update Devin outside the jail. Devin's
+  own opt-in `--sandbox` cannot nest inside the outer jail, same as codex.
+
 ## [v0.3.0] - 2026-11-30
 
 ### Added
