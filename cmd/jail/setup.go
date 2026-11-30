@@ -127,6 +127,7 @@ func runTUI() error {
 	workspacesText := strings.Join(workspaces, "\n")
 	readText := strings.Join(cfg.ReadPaths, "\n")
 	writeText := strings.Join(cfg.WritePaths, "\n")
+	exposeText := strings.Join(cfg.ExposePaths, "\n")
 
 	zshrcPath, _ := zshrc.Path()
 	legacy, _ := zshrc.HasLegacy(zshrcPath)
@@ -190,6 +191,15 @@ func runTUI() error {
 						"here is as writable as the project itself.").
 				Value(&writeText).
 				Validate(validatePathList(false)),
+			huh.NewText().
+				Title("Exposed credential paths (one per line)").
+				Description(
+					"Opt-out for built-in credential seals — e.g. ~/.composer/auth.json\n"+
+						"if your builds need private Packagist access. Anything listed\n"+
+						"here becomes readable by agents: you are deliberately handing\n"+
+						"the credential to the agent. Prefer scoped or read-only tokens.").
+				Value(&exposeText).
+				Validate(validatePathList(false)),
 		),
 	}
 
@@ -217,6 +227,7 @@ func runTUI() error {
 	cfg.Workspaces = parseLines(workspacesText)
 	cfg.ReadPaths = parseLines(readText)
 	cfg.WritePaths = parseLines(writeText)
+	cfg.ExposePaths = parseLines(exposeText)
 
 	if err := cfg.Save(); err != nil {
 		return err

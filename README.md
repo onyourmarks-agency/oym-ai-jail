@@ -71,6 +71,7 @@ read_paths: # always read-only, even inside writable workspaces
   - ~/ai-allowed
 write_paths: [] # always writable
 deny_read_paths: [] # never even readable — extends the built-in credential list
+expose_paths: [] # opt OUT of built-in credential seals — agents can read these!
 agents:
   claude: true
   vibe: true

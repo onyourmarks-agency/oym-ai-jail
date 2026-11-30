@@ -100,6 +100,16 @@ func newStatusCmd() *cobra.Command {
 
 			fmt.Printf("zshrc:      %s\n", wired)
 
+			if denied, exposed := sandbox.DescribeDenyBaseline(rc); len(denied)+len(exposed) > 0 {
+				fmt.Println("credential denies:")
+				for _, d := range denied {
+					fmt.Printf("  %-45s sealed\n", d)
+				}
+				for _, e := range exposed {
+					fmt.Printf("  %-45s EXPOSED by expose_paths — agents can read this\n", e)
+				}
+			}
+
 			if risks := sandbox.DetectPlaintextTokens(rc.Home); len(risks) > 0 {
 				fmt.Println("warnings:")
 				for _, r := range risks {

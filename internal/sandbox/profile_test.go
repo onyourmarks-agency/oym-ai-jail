@@ -379,3 +379,47 @@ func testAgents() []agents.Agent {
 		},
 	}}
 }
+
+// expose_paths subtracts from the built-in deny baseline but never from
+// the user's own deny_read_paths.
+func TestExposePathsSubtractBaseline(t *testing.T) {
+	home, base := testBase(t)
+	secret := filepath.Join(base, "secret")
+	if err := os.MkdirAll(secret, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(secret, "token"), []byte("x"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	// Put a fake built-in deny target in place of a real one by using the
+	// user's own config: subtractExposed is unit-tested here directly.
+	baseline := []string{filepath.Join(home, ".config", "gh"), filepath.Join(home, ".gnupg", "secring.gpg")}
+	expose := []string{filepath.Join(home, ".config", "gh")}
+	got := subtractExposed(baseline, expose)
+	if len(got) != 1 || !strings.HasSuffix(got[0], "secring.gpg") {
+		t.Fatalf("subtractExposed = %v", got)
+	}
+	// Parent expose covers nested denies.
+	got = subtractExposed(baseline, []string{filepath.Join(home, ".config")})
+	if len(got) != 1 {
+		t.Fatalf("parent expose should cover gh dir, got %v", got)
+	}
+	// Unrelated expose changes nothing.
+	got = subtractExposed(baseline, []string{filepath.Join(home, ".composer")})
+	if len(got) != 2 {
+		t.Fatalf("unrelated expose must not subtract, got %v", got)
+	}
+
+	// User's own deny_read_paths survive exposure: profile-level check.
+	rc := &config.Resolved{
+		Home:          home,
+		Agents:        map[string]bool{},
+		DenyReadPaths: []string{secret},
+		ExposePaths:   []string{secret}, // must NOT cancel a user-added deny
+	}
+	profile := Build(rc, nil, filepath.Join(home, "elsewhere"), "")
+	if jailed(t, profile, "cat "+secret+"/token") {
+		t.Fatal("user-added deny_read_paths must survive expose_paths")
+	}
+}

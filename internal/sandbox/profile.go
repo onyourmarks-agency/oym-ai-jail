@@ -194,6 +194,56 @@ func DetectPlaintextTokens(home string) []PlaintextTokenRisk {
 	return out
 }
 
+// DescribeDenyBaseline reports the built-in credential denies for display:
+// active sealed paths and those neutralised by expose_paths.
+func DescribeDenyBaseline(cfg *config.Resolved) (denied, exposed []string) {
+	tokenDeny, _ := classifyTokenDirs(cfg.Home)
+	baseline := append(canonPaths(cfg.Home, denyReadDefaults), tokenDeny...)
+	active := subtractExposed(baseline, cfg.ExposePaths)
+	activeSet := map[string]bool{}
+	for _, d := range active {
+		activeSet[d] = true
+	}
+	for _, d := range baseline {
+		if activeSet[d] {
+			denied = append(denied, d)
+		} else {
+			exposed = append(exposed, d)
+		}
+	}
+	return denied, exposed
+}
+
+func canonPaths(home string, paths []string) []string {
+	out := make([]string, 0, len(paths))
+	for _, p := range paths {
+		out = append(out, config.Canonical(p, home))
+	}
+	return out
+}
+
+// subtractExposed drops baseline deny paths that are inside (or equal to) an
+// expose path.
+func subtractExposed(baseline, expose []string) []string {
+	if len(expose) == 0 {
+		return baseline
+	}
+	out := make([]string, 0, len(baseline))
+	for _, d := range baseline {
+		exposed := false
+		for _, e := range expose {
+			if d == e || strings.HasPrefix(d, e+string(filepath.Separator)) {
+				exposed = true
+				break
+			}
+		}
+		if !exposed {
+			out = append(out, d)
+		}
+	}
+	return out
+}
+
 // classifyTokenDirs splits conditionalTokenFiles into dirs holding plaintext
 // secrets (deny) and clean dirs the tools need readable (ro).
 func classifyTokenDirs(home string) (deny, ro []string) {
@@ -472,9 +522,12 @@ func Build(cfg *config.Resolved, enabled []agents.Agent, cwd, selfPath string) s
 	}
 
 	poisonSub := canonHome(poisonSubpaths)
-	denyRead := append(canonHome(denyReadDefaults), cfg.DenyReadPaths...)
 	tokenDeny, tokenRO := classifyTokenDirs(home)
-	denyRead = append(denyRead, tokenDeny...)
+	// expose_paths subtracts from the *built-in* deny baseline only — never
+	// from the user's own deny_read_paths (those they can simply edit). A
+	// baseline entry is dropped when an expose path equals it or contains it.
+	builtinDeny := append(canonHome(denyReadDefaults), tokenDeny...)
+	denyRead := append(subtractExposed(builtinDeny, cfg.ExposePaths), cfg.DenyReadPaths...)
 
 	// Deny writes to every ancestor of a protected path between it and home:
 	// renaming a writable parent and symlinking a lookalike back would move

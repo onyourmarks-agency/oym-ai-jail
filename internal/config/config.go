@@ -44,6 +44,7 @@ type Config struct {
 	ReadPaths           []string        `yaml:"read_paths"`
 	WritePaths          []string        `yaml:"write_paths"`
 	DenyReadPaths       []string        `yaml:"deny_read_paths,omitempty"`
+	ExposePaths         []string        `yaml:"expose_paths,omitempty"`
 	Agents              map[string]bool `yaml:"agents"`
 	CustomAgents        []CustomAgent   `yaml:"custom_agents"`
 }
@@ -193,6 +194,7 @@ type Resolved struct {
 	ReadPaths           []string
 	WritePaths          []string
 	DenyReadPaths       []string
+	ExposePaths         []string
 	Agents              map[string]bool
 	CustomAgents        []CustomAgent
 }
@@ -235,6 +237,7 @@ func (c *Config) Resolve() (*Resolved, error) {
 	r.ReadPaths = canonical(c.ReadPaths)
 	r.WritePaths = canonical(c.WritePaths)
 	r.DenyReadPaths = canonical(c.DenyReadPaths)
+	r.ExposePaths = canonical(c.ExposePaths)
 
 	for _, ca := range c.CustomAgents {
 		ca.RWPaths = canonical(ca.RWPaths)

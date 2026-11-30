@@ -5,6 +5,14 @@ SemVer tags; binaries ship via GitHub Releases (`oym-ai-jail update`).
 
 ## [Unreleased]
 
+### Added
+
+- `expose_paths` config option: a deliberate opt-out of the built-in
+  credential seals for builds that need plaintext-credential files (e.g.
+  `~/.composer/auth.json` for private Packagist). Only affects the built-in
+  baseline — your own `deny_read_paths` always win. `oym-ai-jail status`
+  now lists all active credential seals and exposures.
+
 ## [v0.2.0] - 2026-11-25
 
 ### Changed
