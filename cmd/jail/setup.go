@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	"github.com/charmbracelet/huh"
+	"github.com/charmbracelet/lipgloss"
 	"github.com/spf13/cobra"
 
 	"github.com/onyourmarks-agency/oym-ai-jail/internal/agents"
@@ -214,7 +215,7 @@ func runTUI() error {
 		))
 	}
 
-	if err := huh.NewForm(groups...).Run(); err != nil {
+	if err := huh.NewForm(groups...).WithTheme(jailTheme()).Run(); err != nil {
 		return err
 	}
 
@@ -244,6 +245,21 @@ func runTUI() error {
 		}
 	}
 	return finishSetup()
+}
+
+// jailTheme is huh's default charm theme with one override: typed text in
+// the multiline path inputs is always rendered white, focused or blurred.
+// The default leaves TextInput.Text unset, so cursor lines and blurred
+// fields inherit inconsistent terminal colors.
+func jailTheme() *huh.Theme {
+	t := huh.ThemeCharm()
+	white := lipgloss.NewStyle().Foreground(lipgloss.Color("15"))
+	for _, fs := range []*huh.FieldStyles{&t.Focused, &t.Blurred} {
+		fs.TextInput.Text = white
+		fs.TextInput.CursorText = white
+		fs.TextInput.Cursor = lipgloss.NewStyle().Foreground(lipgloss.Color("15"))
+	}
+	return t
 }
 
 func agentOptions(presets []agents.Agent, selected []string) []huh.Option[string] {
