@@ -13,10 +13,10 @@ stack:
 contacts:
   developers:
     - name: John van Hulsen
-      email: jvanhulsen@onyourmarks.agency
+      email: jvhulsen@onyourmarks.agency
       roles: [devops]
   updates:
-    email: jvanhulsen@onyourmarks.agency
+    email: jvhulsen@onyourmarks.agency
 
 links:
   - name: Repository
